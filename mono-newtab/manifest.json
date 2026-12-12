@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "Mono",
+  "version": "1.7.0",
+  "description": "Novo separador local, estilo TUI, sem telemetria. Núcleo 100% local; módulos externos opt-in.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "mono-newtab@lime.local",
+      "strict_min_version": "128.0"
+    }
+  },
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "declarativeNetRequestWithHostAccess"
+  ],
+  "host_permissions": [
+    "https://api.wikimedia.org/*",
+    "https://upload.wikimedia.org/*",
+    "https://thumb.wikimedia.org/*",
+    "https://www.googleapis.com/*",
+    "https://www.youtube-nocookie.com/*",
+    "https://api.groq.com/*",
+    "https://openrouter.ai/*",
+    "https://generativelanguage.googleapis.com/*"
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "youtube_referer",
+        "enabled": true,
+        "path": "rules.json"
+      }
+    ]
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; frame-src https://www.youtube-nocookie.com; connect-src https://api.wikimedia.org https://upload.wikimedia.org https://thumb.wikimedia.org https://www.googleapis.com https://www.youtube-nocookie.com https://api.groq.com https://openrouter.ai https://generativelanguage.googleapis.com; font-src 'self'; object-src 'none'; base-uri 'none'; form-action https://search.brave.com https://www.google.com https://duckduckgo.com https://www.startpage.com https://www.qwant.com"
+  },
+  "icons": {
+    "48": "icons/icon.svg",
+    "96": "icons/icon.svg"
+  }
+}

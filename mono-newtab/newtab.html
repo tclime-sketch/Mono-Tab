@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Mono</title>
+  <link rel="stylesheet" href="css/tui.css">
+</head>
+<body>
+  <div id="bg-layer" aria-hidden="true"></div>
+  <div id="bg-scrim" aria-hidden="true"></div>
+  <div id="scanlines" aria-hidden="true"></div>
+
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">::</span>
+        <span>MONO</span>
+        <span class="brand-version">v1.0</span>
+      </div>
+
+      <div class="chips" aria-label="Estado dos módulos">
+        <span id="chip-local" class="chip is-on" title="Interface, relógio e uploads são locais">LOCAL</span>
+        <span id="chip-wikimedia" class="chip" title="Imagem diária da Wikimedia">WIKIMEDIA</span>
+        <span id="chip-google" class="chip" title="Módulo YouTube / Google">GOOGLE</span>
+        <span id="chip-ai" class="chip" title="Módulo AI / Chat">AI</span>
+      </div>
+
+      <nav class="top-actions" aria-label="Ações">
+        <button type="button" data-open="privacy-dialog" title="Privacidade">PRIVACIDADE</button>
+        <button type="button" data-open="settings-dialog" title="Definições">DEFINIÇÕES</button>
+        <button type="button" data-open="help-dialog" title="Ajuda">?</button>
+      </nav>
+    </header>
+
+    <main class="grid">
+      <section id="search-panel" class="panel search-panel" tabindex="0" data-panel="search" aria-labelledby="search-label">
+        <div class="panel-head">
+          <span id="search-label">[ PESQUISA ]</span>
+          <span class="dim">WEB</span>
+        </div>
+        <div class="panel-body">
+          <form id="search-form" class="search-row" action="https://search.brave.com/search" method="get" role="search">
+            <label class="sr-only" for="search-input">Pesquisar na web</label>
+            <input id="search-input" name="q" type="search" placeholder="Pesquisar na web…" autocomplete="off" spellcheck="false">
+            <select id="search-engine-select" class="search-engine-select" aria-label="Motor de pesquisa">
+              <option value="brave">Brave</option>
+              <option value="google">Google</option>
+              <option value="duckduckgo">DuckDuckGo</option>
+              <option value="startpage">Startpage</option>
+              <option value="qwant">Qwant</option>
+            </select>
+            <button type="submit" id="search-submit">PESQUISAR</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="clock-panel" class="panel clock-panel" tabindex="0" data-panel="clock" aria-labelledby="clock-label">
+        <div class="panel-head">
+          <span id="clock-label" data-i18n="clock.label">[ CLOCK ]</span>
+          <span id="clock-tz" class="dim">TZ --</span>
+        </div>
+        <div class="panel-body clock-body">
+          <div id="clock-time" class="clock-time" aria-live="off">--:--:--</div>
+          <div id="clock-date" class="clock-date" data-i18n="clock.loading">a carregar data…</div>
+          <div class="clock-meta">
+            <span id="clock-week">SEMANA --</span>
+            <span id="clock-doy">DIA ---</span>
+          </div>
+          <div id="clock-hint" class="clock-hint dim"></div>
+        </div>
+      </section>
+
+      <section id="chat-panel" class="panel chat-panel" tabindex="0" data-panel="chat" aria-labelledby="chat-label">
+        <div class="panel-head">
+          <span id="chat-label" data-i18n="chat.label">◈ [ AI / CHAT ]</span>
+          <span id="chat-provider" class="dim">OFF</span>
+        </div>
+        <div class="panel-body chat-body">
+          <div id="chat-gate" class="yt-gate">
+            <p class="warn" data-i18n="chat.gateTitle">[ EXTERNO ] AI / API</p>
+            <p class="hint" data-i18n="chat.gateHint">Este módulo envia mensagens para a API que escolheres (Groq, OpenRouter ou Gemini). Está desligado por defeito. A chave fica só no teu browser.</p>
+            <button id="btn-chat-activate" type="button" class="primary" data-i18n="chat.activate">ATIVAR CHAT AI</button>
+          </div>
+          <div id="chat-ui" hidden>
+            <div id="chat-log" class="chat-log" aria-live="polite"></div>
+            <form id="chat-form" class="search-row chat-form">
+              <label class="sr-only" for="chat-input">Mensagem</label>
+              <input id="chat-input" type="text" placeholder="Escreve uma mensagem…" autocomplete="off" spellcheck="false" data-i18n-placeholder="chat.placeholder">
+              <button type="submit" id="btn-chat-send" data-i18n="chat.send">ENVIAR</button>
+            </form>
+            <div class="row">
+              <button id="btn-chat-clear" type="button" data-i18n="chat.clear">LIMPAR</button>
+              <button id="btn-chat-deactivate" type="button" data-i18n="chat.deactivate">DESLIGAR</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <section id="bookmarks-panel" class="panel bookmarks-panel" tabindex="0" data-panel="bookmarks" aria-labelledby="bookmarks-label">
+        <div class="panel-head">
+          <span id="bookmarks-label">[ BOOKMARKS ]</span>
+          <span class="dim">LOCAL</span>
+        </div>
+        <div class="panel-body">
+          <form id="bm-form" class="bm-form">
+            <label class="sr-only" for="bm-name">Nome</label>
+            <input id="bm-name" type="text" placeholder="Nome" autocomplete="off" spellcheck="false" maxlength="80">
+            <label class="sr-only" for="bm-url">URL</label>
+            <input id="bm-url" type="text" placeholder="https://..." autocomplete="off" spellcheck="false" inputmode="url">
+            <button type="submit" class="primary">ADICIONAR</button>
+          </form>
+          <p id="bm-empty" class="hint small">Sem bookmarks. Adiciona sites acima.</p>
+          <ul id="bm-list" class="bm-list" aria-live="polite"></ul>
+        </div>
+      </section>
+
+      <section id="player-panel" class="panel player-panel" tabindex="0" data-panel="player" aria-labelledby="player-label">
+        <div class="panel-head">
+          <span id="player-label" data-i18n="player.label">[ PLAYER ]</span>
+          <span id="player-source" class="dim">YOUTUBE · EXTERNO</span>
+        </div>
+        <div class="panel-body player-body">
+          <div id="yt-gate" class="yt-gate">
+            <p class="warn" data-i18n="player.gateTitle">[ EXTERNO ] YOUTUBE / GOOGLE</p>
+            <p class="hint" data-i18n-html="player.gateHint">
+              Este módulo faz pedidos à Google. Está desligado por defeito.
+              Usa <code>youtube-nocookie.com</code>, sem conta, sem thumbnails e sem cookies de sessão.
+              O núcleo da página continua local.
+            </p>
+            <button id="btn-yt-activate" type="button" class="primary" data-i18n="player.activate">ATIVAR MÓDULO YOUTUBE</button>
+          </div>
+
+          <div id="yt-ui" hidden>
+            <form id="yt-form" class="search-row">
+              <label class="sr-only" for="yt-search">Pesquisar música ou colar link do YouTube</label>
+              <input id="yt-search" type="search" placeholder="Pesquisar música ou colar link do YouTube…" data-i18n-placeholder="player.searchPlaceholder" autocomplete="off" spellcheck="false">
+              <button type="submit" data-i18n="player.searchBtn">PESQUISAR</button>
+            </form>
+
+            <p id="yt-key-warning" class="notice small" hidden>
+              <span data-i18n="player.keyWarn">Sem API key: cola um link/ID do YouTube ou configura a key gratuita em DEFINIÇÕES.</span>
+            </p>
+            <p id="yt-status" class="hint small"></p>
+
+            <ol id="yt-results" class="results" aria-label="Resultados do YouTube"></ol>
+            <p id="yt-empty" class="hint" data-i18n="player.empty">Pesquisa para começar. Resultados em texto, sem thumbnails.</p>
+
+            <div id="yt-now" class="yt-now" hidden>
+              <div class="yt-now-head">
+                <span>[ NOW PLAYING ]</span>
+                <div class="row">
+                  <button id="btn-yt-audio" type="button" aria-pressed="false">ÁUDIO SÓ</button>
+                  <button id="btn-yt-stop" type="button">STOP</button>
+                </div>
+              </div>
+              <div id="yt-title" class="yt-title">—</div>
+              <div id="yt-sub" class="dim small">—</div>
+              <div id="yt-audio-note" class="yt-audio-note" hidden>[ ÁUDIO ] vídeo oculto — a tocar em segundo plano</div>
+              <div id="yt-embed" class="yt-embed"></div>
+              <div class="row">
+                <button id="btn-yt-open" type="button">ABRIR NO YOUTUBE</button>
+                <button id="btn-yt-deactivate" type="button">DESLIGAR MÓDULO</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="statusbar">
+      <div id="status-line" class="status-line" role="status">› pronto</div>
+      <div class="keyhints" aria-hidden="true">
+        <span><kbd>?</kbd> ajuda</span>
+        <span><kbd>w</kbd> fundo</span>
+        <span><kbd>m</kbd> player</span>
+        <span><kbd>s</kbd> definições</span>
+        <span><kbd>p</kbd> privacidade</span>
+        <span><kbd>:</kbd> comando</span>
+      </div>
+    </footer>
+  </div>
+
+  <dialog id="settings-dialog" class="tui-dialog" aria-labelledby="settings-title">
+    <form id="settings-form" method="dialog">
+      <div class="dialog-head">
+        <span id="settings-title">[ DEFINIÇÕES ]</span>
+        <button type="button" class="icon-btn" data-close aria-label="Fechar">X</button>
+      </div>
+
+      <div class="dialog-body">
+        <p id="setup-note" class="notice" hidden>
+          <span data-i18n="setup.note">Primeiro arranque: confirma o fuso horário e a imagem diária. Nada é enviado para fora sem escolha.</span>
+        </p>
+
+        <fieldset>
+          <legend>[ INTERFACE ]</legend>
+          <label class="field">
+            <span id="lbl-lang">Língua</span>
+            <select id="set-lang">
+              <option value="pt">Português</option>
+              <option value="en">English</option>
+            </select>
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>[ RELÓGIO ]</legend>
+          <label class="field">
+            <span>Fuso horário</span>
+            <select id="set-timezone"></select>
+          </label>
+          <p class="hint small">
+            O LibreWolf (RFP) esconde o fuso do sistema. Escolhe o teu para o relógio ficar certo.
+          </p>
+          <label class="check"><input id="set-hour12" type="checkbox"> Formato 12 horas</label>
+          <label class="check"><input id="set-seconds" type="checkbox"> Mostrar segundos</label>
+        </fieldset>
+
+        <fieldset>
+          <legend data-i18n="wp.label">[ WALLPAPER ]</legend>
+          <div class="wp-meta">
+            <div id="wp-name" class="wp-name">Sem fundo</div>
+            <div id="wp-source" class="dim">—</div>
+            <div id="wp-credit" class="dim small"></div>
+          </div>
+          <div class="wp-controls">
+            <button id="btn-upload" type="button" class="primary" data-i18n="wp.upload">UPLOAD</button>
+            <button id="btn-gallery" type="button" data-i18n="wp.gallery">GALERIA</button>
+            <button id="btn-daily" type="button" data-i18n="wp.daily">DIÁRIA</button>
+            <button id="btn-remove-wp" type="button" data-i18n="wp.remove">REMOVER</button>
+          </div>
+          <p id="wp-note" class="hint small"></p>
+          <input id="wp-input" type="file" accept="image/*" multiple hidden>
+          <label class="field range-field">
+            <span>Escurecimento</span>
+            <input id="set-overlay" type="range" min="0" max="90" step="1">
+            <output id="out-overlay" for="set-overlay">55</output>
+          </label>
+          <label class="field range-field">
+            <span>Blur</span>
+            <input id="set-blur" type="range" min="0" max="24" step="1">
+            <output id="out-blur" for="set-blur">0</output>
+          </label>
+          <label class="field">
+            <span>Encaixe</span>
+            <select id="set-fit">
+              <option value="cover">cover (preencher)</option>
+              <option value="contain">contain (caber inteira)</option>
+            </select>
+          </label>
+          <label class="check"><input id="set-grayscale" type="checkbox"> Preto e branco</label>
+          <label class="check"><input id="set-scanlines" type="checkbox"> Scanlines</label>
+          <label class="check"><input id="set-daily" type="checkbox"> Imagem diária da Wikimedia</label>
+          <p class="hint small">A diária é suspensa automaticamente quando aplicas uma imagem própria.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend data-i18n="chat.settingsLabel">[ AI / CHAT ]</legend>
+          <p class="hint small" data-i18n="chat.settingsHint">Escolhe o fornecedor, cola a API key e guarda. A chave fica apenas no IndexedDB local.</p>
+          <label class="field">
+            <span data-i18n="chat.provider">Fornecedor</span>
+            <select id="set-ai-provider">
+              <option value="groq">Groq</option>
+              <option value="openrouter">OpenRouter</option>
+              <option value="gemini">Gemini</option>
+            </select>
+          </label>
+          <label class="field">
+            <span data-i18n="chat.model">Modelo</span>
+            <input id="set-ai-model" type="text" autocomplete="off" spellcheck="false" placeholder="google/gemma-3-4b-it">
+          </label>
+          <label class="field">
+            <span data-i18n="chat.key">API key</span>
+            <input id="set-ai-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-... / AIza...">
+          </label>
+          <label class="check"><input id="set-ai-enabled" type="checkbox"> <span data-i18n="chat.enabled">Chat AI ativo</span></label>
+        </fieldset>
+
+
+        <fieldset>
+          <legend>[ YOUTUBE · EXTERNO ]</legend>
+          <p class="hint small">
+            A Google vê o IP, as pesquisas e o vídeo. O módulo está desligado por defeito.
+          </p>
+          <label class="field">
+            <span>API key gratuita</span>
+            <input id="set-yt-key" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…">
+          </label>
+          <div class="row">
+            <button id="btn-save-key" type="button">GUARDAR KEY</button>
+            <button id="btn-test-key" type="button">TESTAR</button>
+            <button id="btn-clear-key" type="button">LIMPAR</button>
+          </div>
+          <label class="check"><input id="set-yt-enabled" type="checkbox"> Módulo YouTube ativo</label>
+          <label class="check"><input id="set-yt-audio" type="checkbox"> Esconder vídeo (apenas áudio)</label>
+        </fieldset>
+
+        <fieldset>
+          <legend>[ ARMAZENAMENTO ]</legend>
+          <p id="storage-info" class="hint small">—</p>
+          <div class="row">
+            <button id="btn-clear-daily" type="button">LIMPAR CACHE DIÁRIA</button>
+            <button id="btn-clear-wallpapers" type="button">APAGAR WALLPAPERS</button>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="dialog-foot">
+        <button type="button" data-close>CANCELAR</button>
+        <button id="btn-save-settings" type="submit" value="save" class="primary">GUARDAR</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="privacy-dialog" class="tui-dialog" aria-labelledby="privacy-title">
+    <div class="dialog-head">
+      <span id="privacy-title">[ PRIVACIDADE ]</span>
+      <button type="button" class="icon-btn" data-close aria-label="Fechar">X</button>
+    </div>
+    <div class="dialog-body">
+      <p class="hint" data-i18n="privacy.intro">
+        O núcleo não faz um único pedido de rede. Só os módulos abaixo contactam o exterior, e apenas quando os usas.
+      </p>
+      <table class="matrix">
+        <thead>
+          <tr><th data-i18n="privacy.thModule">Módulo</th><th data-i18n="privacy.thReq">Pedidos</th><th data-i18n="privacy.thWho">Quem vê</th></tr>
+        </thead>
+        <tbody>
+          <tr><td data-i18n="privacy.row1">UI, relógio, uploads</td><td data-i18n="privacy.row1b">0</td><td data-i18n="privacy.row1c">ninguém</td></tr>
+          <tr><td data-i18n="privacy.row2">Pesquisa Brave</td><td data-i18n="privacy.row2b">ao submeter</td><td data-i18n="privacy.row2c">Brave: IP + query</td></tr>
+          <tr><td data-i18n="privacy.row3">Imagem diária</td><td data-i18n="privacy.row3b">1–2 / dia</td><td data-i18n="privacy.row3c">Wikimedia: IP + User-Agent</td></tr>
+          <tr><td data-i18n="privacy.row4">Pesquisa YouTube</td><td data-i18n="privacy.row4b">por pesquisa</td><td data-i18n="privacy.row4c">Google: IP + query + key</td></tr>
+          <tr><td data-i18n="privacy.row5">Reprodução YouTube</td><td data-i18n="privacy.row5b">por vídeo</td><td data-i18n="privacy.row5c">Google: IP + vídeo</td></tr>
+          <tr><td data-i18n="privacy.row6">Telemetria / fontes / CDNs</td><td data-i18n="privacy.row6b">0</td><td data-i18n="privacy.row6c">ninguém</td></tr>
+          <tr><td data-i18n="privacy.row7">Chat AI</td><td data-i18n="privacy.row7b">por mensagem</td><td data-i18n="privacy.row7c">Groq / OpenRouter / Gemini</td></tr>
+        </tbody>
+      </table>
+      <p class="hint small" data-i18n="privacy.note">
+        YouTube “nocookie” reduz tracking, mas não o elimina. O LibreWolf bloqueia cookies de terceiros; mesmo assim a Google vê o teu IP.
+      </p>
+      <p id="privacy-status" class="notice small">Estado: —</p>
+      <button id="panic-btn" type="button" class="danger" data-i18n="privacy.panic">DESLIGAR TUDO EXTERNO</button>
+      <p class="hint small" data-i18n="privacy.panicHint">Desliga a imagem diária, descarrega o iframe e limpa os resultados. Os ficheiros locais ficam.</p>
+    </div>
+  </dialog>
+
+  <dialog id="help-dialog" class="tui-dialog" aria-labelledby="help-title">
+    <div class="dialog-head">
+      <span id="help-title">[ AJUDA / ATALHOS ]</span>
+      <button type="button" class="icon-btn" data-close aria-label="Fechar">X</button>
+    </div>
+    <div class="dialog-body">
+      <dl class="keys">
+        <dt><kbd>?</kbd></dt><dd data-i18n="help.k1">esta ajuda</dd>
+        <dt><kbd>s</kbd></dt><dd data-i18n="help.k2">definições</dd>
+        <dt><kbd>p</kbd></dt><dd data-i18n="help.k3">privacidade</dd>
+        <dt><kbd>u</kbd></dt><dd data-i18n="help.k4">upload de wallpaper</dd>
+        <dt><kbd>g</kbd></dt><dd data-i18n="help.k5">galeria de wallpapers</dd>
+        <dt><kbd>d</kbd></dt><dd data-i18n="help.k6">ligar/desligar imagem diária</dd>
+        <dt><kbd>m</kbd></dt><dd data-i18n="help.k7">focar a pesquisa do player</dd>
+        <dt><kbd>:</kbd></dt><dd data-i18n="help.k8">barra de comando</dd>
+        <dt><kbd>Esc</kbd></dt><dd data-i18n="help.k9">fechar / cancelar</dd>
+      </dl>
+      <p class="hint small">
+        <span data-i18n-html="help.cmds">Comandos: <code>:help</code> <code>:settings</code> <code>:privacy</code> <code>:gallery</code> <code>:daily</code> <code>:daily off</code> <code>:daily on</code> <code>:yt</code> <code>:audio</code> <code>:stop</code> <code>:reload</code></span>
+      </p>
+      <p class="hint small">
+        <span data-i18n-html="help.yt">Para pesquisa integrada no YouTube precisas de uma API key gratuita. Ver <code>docs/YOUTUBE_API.md</code>.</span>
+      </p>
+    </div>
+  </dialog>
+
+  <dialog id="gallery-dialog" class="tui-dialog wide" aria-labelledby="gallery-title">
+    <div class="dialog-head">
+      <span id="gallery-title">[ WALLPAPERS LOCAIS ]</span>
+      <button type="button" class="icon-btn" data-close aria-label="Fechar">X</button>
+    </div>
+    <div class="dialog-body">
+      <p class="hint small">Imagens guardadas no perfil. Aplicar uma imagem própria suspende a diária.</p>
+      <div id="gallery-grid" class="gallery-grid"></div>
+      <p id="gallery-empty" class="hint" hidden>Sem wallpapers. Usa UPLOAD no painel.</p>
+      <div class="row">
+        <button id="btn-gallery-upload" type="button" class="primary">UPLOAD</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="command-bar" class="command-bar" hidden>
+    <span class="prompt">:</span>
+    <input id="command-input" type="text" autocomplete="off" spellcheck="false" aria-label="Comando" placeholder="comando… (help, settings, privacy, daily off, yt, audio, stop)" data-i18n-placeholder="cmd.placeholder">
+    <span class="hint small">Enter executa · Esc cancela</span>
+  </div>
+
+  <div id="toast" class="toast" hidden role="status"></div>
+  <div id="drop-overlay" class="drop-overlay" hidden>
+    <div class="drop-inner">[ SOLTA A IMAGEM PARA APLICAR ]</div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

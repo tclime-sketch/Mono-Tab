@@ -1,0 +1,16 @@
+┌─ MONO ─────────────────────────────── LOCAL ─┐
+│                                              │
+│  [ CLOCK ]                    [ WALLPAPER ]   │
+│                                              │
+│  23:47:12                     DIÁRIA         │
+│  domingo, 30 de novembro      Oscar Wilde    │
+│  SEMANA 48   DIA 334          Wikimedia · …  │
+│                                              │
+│  [ PLAYER ]                                  │
+│  ┌────────────────────────────────────────┐  │
+│  │ [ EXTERNO ] YOUTUBE / GOOGLE           │  │
+│  │ Este módulo faz pedidos à Google.      │  │
+│  │ [ ATIVAR MÓDULO YOUTUBE ]              │  │
+│  └────────────────────────────────────────┘  │
+│                                              │
+└─ : comando  ? ajuda  s definições ───────────┘
